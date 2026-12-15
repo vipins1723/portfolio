@@ -131,6 +131,7 @@ export const projects = [
 export const coreSkills = [
   'Java',
   'JavaScript',
+  'Python',
   'Playwright',
   'Selenium WebDriver',
   'Appium',
@@ -180,7 +181,7 @@ export const skills: SkillGroup[] = [
       'Root Cause Analysis',
     ],
   },
-  { group: 'Tools', icon: 'tool', items: ['Jira', 'Charles Proxy', 'JMeter'] },
+  { group: 'Tools', icon: 'tool', items: ['Jira', 'Charles Proxy', 'JMeter', 'Claude', 'Cursor'] },
   {
     group: 'Engineering',
     icon: 'cpu',
