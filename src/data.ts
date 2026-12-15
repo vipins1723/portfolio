@@ -8,7 +8,7 @@ export const profile = {
   role: 'Senior SDE – QA',
   company: 'Fleetx',
   location: 'India',
-  email: 'vipins1723@gmail.com',
+  email: 'vipinsnitj@gmail.com',
   phone: '+91-9001380664',
   linkedin: 'https://www.linkedin.com/in/vipin-singh-05v12a',
   // Served from public/; replace that file to update the resume.
