@@ -256,6 +256,86 @@ const mailLinks = {
   outlook: `https://outlook.office.com/mail/deeplink/compose?to=${profile.email}&subject=${mailSubject}`,
 }
 
+// Sends visitor messages to profile.email through FormSubmit (free form-to-email service, no backend needed).
+// The very first submission triggers a one-time activation email to that inbox.
+function ContactForm() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [error, setError] = useState('')
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    if (data._honey) return // bots fill the hidden field
+    setStatus('sending')
+    setError('')
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          _replyto: data.email,
+          message: data.message,
+          _subject: `Portfolio message from ${data.name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || 'Something went wrong.')
+      form.reset()
+      setStatus('sent')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setStatus('error')
+    }
+  }
+
+  if (status === 'sent') {
+    return (
+      <div className="contact-form form-done" role="status">
+        <span className="form-done-icon">✓</span>
+        <h3>Message sent!</h3>
+        <p>Thanks for reaching out. I’ll reply to the email you shared as soon as I can.</p>
+        <button type="button" className="btn" onClick={() => setStatus('idle')}>
+          Send another message
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="contact-form" onSubmit={onSubmit}>
+      <h3>Send me a message</h3>
+      <div className="form-row">
+        <label>
+          <span>Your name</span>
+          <input name="name" type="text" required maxLength={100} autoComplete="name" placeholder="Jane Doe" />
+        </label>
+        <label>
+          <span>Your email</span>
+          <input name="email" type="email" required maxLength={200} autoComplete="email" placeholder="jane@company.com" />
+        </label>
+      </div>
+      <label>
+        <span>Message</span>
+        <textarea name="message" required minLength={10} maxLength={5000} rows={5} placeholder="Hi Vipin, I’d like to talk about…" />
+      </label>
+      <input type="text" name="_honey" className="form-honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      {status === 'error' && (
+        <p className="form-error" role="alert">
+          Couldn’t send: {error} You can also email me directly at {profile.email}.
+        </p>
+      )}
+      <button type="submit" className="btn primary form-submit" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Sending…' : 'Send message'}
+      </button>
+    </form>
+  )
+}
+
 function App() {
   useRevealJobPoints()
   const toggleTheme = useTheme()
@@ -583,6 +663,7 @@ function App() {
               </a>
             )}
           </div>
+          <ContactForm />
           <p className="mail-alt">
             No mail app? Write from{' '}
             <a href={mailLinks.gmail} target="_blank" rel="noreferrer">
