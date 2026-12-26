@@ -7,13 +7,12 @@ import {
   leadership,
   profile,
   projects,
-  runnerLines,
   skills,
   coreSkills,
   type SkillGroup,
   stats,
 } from './data'
-import { buildLiveChecks } from './qa/liveChecks'
+import { Terminal } from './Terminal'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -51,99 +50,6 @@ function useTheme() {
   return toggle
 }
 
-type RunLine = { name: string; ok: boolean; detail: string }
-
-// Hero terminal: plays a short intro once, then lets visitors run real checks against this page.
-function TestRunner() {
-  const reduceMotion =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [shown, setShown] = useState(reduceMotion ? runnerLines.length : 0)
-  const [live, setLive] = useState<RunLine[] | null>(null)
-  const [running, setRunning] = useState(false)
-
-  useEffect(() => {
-    if (reduceMotion || live) return
-    if (shown >= runnerLines.length) return
-    const id = window.setTimeout(() => setShown((n) => n + 1), 550)
-    return () => window.clearTimeout(id)
-  }, [reduceMotion, live, shown])
-
-  async function runLiveChecks() {
-    setRunning(true)
-    setLive([])
-    for (const check of buildLiveChecks(profile.resume)) {
-      let line: RunLine
-      try {
-        line = { name: check.name, ok: true, detail: await check.run() }
-      } catch (err) {
-        line = { name: check.name, ok: false, detail: err instanceof Error ? err.message : String(err) }
-      }
-      setLive((prev) => [...(prev ?? []), line])
-      if (!reduceMotion) await new Promise((r) => setTimeout(r, 220))
-    }
-    setRunning(false)
-  }
-
-  const introDone = shown >= runnerLines.length
-  const passed = live?.filter((l) => l.ok).length ?? 0
-  const failed = (live?.length ?? 0) - passed
-
-  return (
-    <div className="runner">
-      <div className="runner-bar">
-        <span className="dot" />
-        <span className="dot" />
-        <span className="dot" />
-        <span className="runner-title">vipin@qa ~ {live ? 'npm run test:live' : 'npm test'}</span>
-      </div>
-      <div className="runner-body" aria-live="polite">
-        {live ? (
-          <>
-            <p className="muted">&gt; running live checks against this page…</p>
-            {live.map((l) => (
-              <p key={l.name}>
-                <span className={l.ok ? 'pass' : 'fail'}>{l.ok ? '✓' : '✗'}</span> {l.name}
-                <span className="muted"> ({l.detail})</span>
-              </p>
-            ))}
-            {running ? (
-              <p className="cursor">▍</p>
-            ) : (
-              <p className="summary">
-                <span className={failed ? 'fail' : 'pass'}>{passed} passed</span>
-                <span className="muted">, {failed} failed · real results from your browser</span>
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <p className="muted">&gt; running regression suite…</p>
-            {runnerLines.slice(0, shown).map((line) => (
-              <p key={line.name}>
-                <span className="pass">✓</span> {line.name}
-                <span className="muted"> ({line.time})</span>
-              </p>
-            ))}
-            {introDone ? (
-              <p className="summary">
-                <span className="pass">{runnerLines.length} passed</span>
-                <span className="muted">, 0 failed, 0 flaky</span>
-              </p>
-            ) : (
-              <p className="cursor">▍</p>
-            )}
-          </>
-        )}
-      </div>
-      <div className="runner-foot">
-        <button type="button" className="runner-run" onClick={runLiveChecks} disabled={running}>
-          {running ? 'Running…' : live ? '↻ Run again' : '▶ Run tests on this page'}
-        </button>
-        <span className="runner-hint">{live ? 'Checks run live in your browser' : 'Real checks, live in your browser'}</span>
-      </div>
-    </div>
-  )
-}
 
 const navLinks = [
   ['home', 'Home'],
@@ -482,7 +388,7 @@ function App() {
             </div>
           </div>
           <div className="hero-side">
-            <TestRunner />
+            <Terminal onToggleTheme={toggleTheme} />
             <TestBadge />
           </div>
         </section>

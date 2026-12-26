@@ -262,6 +262,80 @@
   overflow-wrap: anywhere;
 }
 
+/* Interactive terminal */
+.terminal .runner-body {
+  height: 330px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 15%) transparent;
+}
+
+.terminal .runner-body p {
+  white-space: pre-wrap;
+}
+
+.runner .t-key {
+  color: #7dd3fc;
+}
+
+.runner .t-head {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.runner .t-prompt {
+  color: var(--code-pass);
+  font-weight: 700;
+}
+
+.runner .t-hint {
+  margin-top: 6px;
+  color: var(--code-muted);
+}
+
+.runner a {
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.t-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.t-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--code-text);
+  font: inherit;
+  caret-color: var(--code-pass);
+}
+
+.t-input::placeholder {
+  color: var(--code-muted);
+  opacity: 0.7;
+}
+
+@media (max-width: 640px) {
+  .terminal .runner-body {
+    height: 300px;
+  }
+  /* 16px stops iOS zooming into the field */
+  .t-input {
+    font-size: 16px;
+  }
+}
+
 .runner .fail {
   color: #f87171;
 }

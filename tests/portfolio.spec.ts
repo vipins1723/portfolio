@@ -202,7 +202,7 @@ test.describe('interactive features', () => {
   test('"Run tests on this page" runs live checks and all pass', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Run tests on this page/ }).click()
-    const summary = page.locator('.runner .summary')
+    const summary = page.locator('.runner .live-summary')
     await expect(summary).toContainText(/\d+ passed/, { timeout: 15_000 })
     await expect(summary).toContainText(', 0 failed')
     await expect(page.locator('.runner .fail')).toHaveCount(0)
@@ -211,6 +211,60 @@ test.describe('interactive features', () => {
   test('live test badge shows the suite status', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('.test-badge')).toContainText(/Playwright tests passing/)
+  })
+})
+
+test.describe('interactive terminal', () => {
+  async function run(page: Page, command: string) {
+    const input = page.getByRole('textbox', { name: 'Terminal command' })
+    await input.fill(command)
+    await input.press('Enter')
+  }
+
+  test('help lists the available commands', async ({ page }) => {
+    await page.goto('/')
+    await run(page, 'help')
+    const body = page.locator('.terminal .runner-body')
+    for (const cmd of ['experience', 'skills', 'contact', 'resume', 'test']) await expect(body).toContainText(cmd)
+  })
+
+  test('skills and experience print real portfolio data', async ({ page }) => {
+    await page.goto('/')
+    await run(page, 'skills')
+    await expect(page.locator('.terminal .runner-body')).toContainText('Playwright')
+    await run(page, 'experience')
+    await expect(page.locator('.terminal .runner-body')).toContainText('Fleetx Technologies')
+  })
+
+  test('contact prints a working email link', async ({ page }) => {
+    await page.goto('/')
+    await run(page, 'contact')
+    await expect(page.locator(`.terminal a[href="mailto:${EMAIL}"]`)).toBeVisible()
+  })
+
+  test('unknown commands get a helpful message', async ({ page }) => {
+    await page.goto('/')
+    await run(page, 'rm -rf /')
+    await expect(page.locator('.terminal .runner-body')).toContainText('command not found: rm')
+  })
+
+  test('arrow up recalls history and clear empties the terminal', async ({ page }) => {
+    await page.goto('/')
+    await run(page, 'whoami')
+    const input = page.getByRole('textbox', { name: 'Terminal command' })
+    await input.press('ArrowUp')
+    await expect(input).toHaveValue('whoami')
+    await input.fill('clear')
+    await input.press('Enter')
+    await expect(page.locator('.terminal .runner-body p')).toHaveCount(0)
+  })
+
+  test('tab autocompletes a command', async ({ page }) => {
+    await page.goto('/')
+    const input = page.getByRole('textbox', { name: 'Terminal command' })
+    await input.fill('expe')
+    await input.press('Tab')
+    await expect(input).toHaveValue('experience ')
   })
 })
 
