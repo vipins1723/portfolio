@@ -17,6 +17,18 @@ npm run dev      # http://localhost:5173
 
 All text (experience, projects, skills, contact details) lives in [`src/data.ts`](src/data.ts). Layout is in `src/App.tsx`, styles in `src/index.css` and `src/App.css`.
 
+## Tests
+
+The site is covered by an end-to-end [Playwright](https://playwright.dev) suite in [`tests/`](tests/portfolio.spec.ts). It checks navigation, content, the resume link, the contact form, the theme toggle, accessibility basics, performance and mobile layout.
+
+```bash
+npx playwright install chromium   # first time only
+npm test                          # builds the site and runs the suite
+npm run test:report               # open the HTML report
+```
+
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the suite on every push to `main` and once a day. The badge under the hero terminal shows the latest result, and the terminal's **Run tests on this page** button runs a set of live checks in the visitor's browser.
+
 ## Build
 
 ```bash

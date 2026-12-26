@@ -1,0 +1,232 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The live badge's test count is read from this file: keep one `test(` per line start.
+
+const EMAIL = 'vipinsnitj@gmail.com'
+const SECTIONS = ['experience', 'work', 'skills', 'about', 'contact']
+
+// Keep tests hermetic: stub the GitHub API (live badge) and the form-to-email service.
+async function stubNetwork(page: Page, formStatus = 200) {
+  await page.route('https://api.github.com/**', (route) =>
+    route.fulfill({
+      json: { workflow_runs: [{ conclusion: 'success', updated_at: new Date().toISOString(), html_url: 'https://github.com' }] },
+    }),
+  )
+  await page.route('https://formsubmit.co/**', (route) =>
+    route.fulfill({
+      status: formStatus,
+      json: formStatus === 200 ? { success: 'true', message: 'ok' } : { success: 'false', message: 'Service unavailable.' },
+    }),
+  )
+}
+
+test.beforeEach(async ({ page }) => {
+  await stubNetwork(page)
+})
+
+test.describe('page basics', () => {
+  test('has a descriptive title and meta description', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveTitle(/Vipin Singh/)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /QA/)
+  })
+
+  test('loads without console errors', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    expect(errors).toEqual([])
+  })
+
+  test('hero shows name, role and call-to-action buttons', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Vipin Singh' })).toBeVisible()
+    await expect(page.getByText('Senior SDE – QA', { exact: false }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Get in touch/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /View resume/ })).toBeVisible()
+  })
+
+  test('has exactly one h1 and every button has an accessible name', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('h1')).toHaveCount(1)
+    for (const button of await page.getByRole('button').all()) {
+      const name = (await button.getAttribute('aria-label')) || (await button.innerText()).trim()
+      expect(name, 'button without accessible name').not.toBe('')
+    }
+  })
+
+  test('loads in under 3 seconds', async ({ page }) => {
+    await page.goto('/')
+    const ms = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+      return nav.loadEventEnd - nav.startTime
+    })
+    expect(ms).toBeLessThan(3000)
+  })
+})
+
+test.describe('navigation', () => {
+  test('nav has a link for every section', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Sections' })
+    for (const id of SECTIONS) await expect(nav.locator(`a[href="#${id}"]`)).toHaveCount(1)
+  })
+
+  test('every in-page link points to an existing section', async ({ page }) => {
+    await page.goto('/')
+    const hashes = await page.locator('a[href^="#"]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).hash))
+    for (const hash of hashes.filter((h) => h.length > 1)) await expect(page.locator(hash)).toHaveCount(1)
+  })
+
+  test('clicking a nav link scrolls to the section and highlights it', async ({ page }) => {
+    await page.goto('/')
+    const link = page.getByRole('navigation', { name: 'Sections' }).locator('a[href="#skills"]')
+    await link.click()
+    await expect(page.locator('#skills')).toBeInViewport()
+    await expect(link).toHaveClass(/active/)
+  })
+})
+
+test.describe('content', () => {
+  test('experience lists all three companies with details', async ({ page }) => {
+    await page.goto('/')
+    for (const company of ['Fleetx Technologies', 'Paytm', 'Incedo']) {
+      await expect(page.locator('.job-company', { hasText: company })).toBeVisible()
+    }
+    expect(await page.locator('.job-points li').count()).toBeGreaterThanOrEqual(10)
+  })
+
+  test('experience bullets slide in when scrolled into view', async ({ page }) => {
+    await page.goto('/')
+    const bullet = page.locator('.job-points li').first()
+    await bullet.scrollIntoViewIfNeeded()
+    await expect(bullet).toHaveClass(/in-view/)
+    await expect(bullet).toHaveCSS('opacity', '1')
+  })
+
+  test('skills section highlights the core stack', async ({ page }) => {
+    await page.goto('/')
+    const core = page.locator('.core-tags')
+    for (const skill of ['Java', 'Playwright', 'Appium', 'Rest Assured']) {
+      await expect(core.getByText(skill, { exact: true })).toBeVisible()
+    }
+  })
+
+  test('all images load and have alt text', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.waitForLoadState('networkidle')
+    for (const img of await page.locator('img').all()) {
+      await img.scrollIntoViewIfNeeded()
+      await expect(img).toHaveAttribute('alt', /.+/)
+      await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    }
+  })
+})
+
+test.describe('links & resume', () => {
+  test('resume link serves a PDF', async ({ page, request }) => {
+    await page.goto('/')
+    const href = await page.getByRole('link', { name: /View resume/ }).getAttribute('href')
+    const res = await request.get(href!)
+    expect(res.status()).toBe(200)
+    expect(res.headers()['content-type']).toContain('pdf')
+  })
+
+  test('external links open in a new tab safely', async ({ page }) => {
+    await page.goto('/')
+    for (const link of await page.locator('a[target="_blank"]').all()) {
+      await expect(link).toHaveAttribute('rel', /noreferrer|noopener/)
+    }
+  })
+
+  test('email contact card uses the correct address', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.contact-card', { hasText: 'Email' })).toHaveAttribute('href', new RegExp(`^mailto:${EMAIL}`))
+  })
+})
+
+test.describe('contact form', () => {
+  test('blocks submitting an empty form', async ({ page }) => {
+    let sent = false
+    page.on('request', (r) => r.url().includes('formsubmit.co') && (sent = true))
+    await page.goto('/#contact')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    expect(await page.locator('.contact-form').evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(false)
+    expect(sent).toBe(false)
+  })
+
+  test('rejects an invalid email address', async ({ page }) => {
+    await page.goto('/#contact')
+    const email = page.locator('input[name="email"]')
+    await email.fill('not-an-email')
+    expect(await email.evaluate((el) => (el as HTMLInputElement).validity.typeMismatch)).toBe(true)
+  })
+
+  test('sends a valid message and shows a confirmation', async ({ page }) => {
+    await page.goto('/#contact')
+    await page.locator('input[name="name"]').fill('QA Bot')
+    await page.locator('input[name="email"]').fill('qa@example.com')
+    await page.locator('textarea[name="message"]').fill('Automated test message from the Playwright suite.')
+    const request = page.waitForRequest('https://formsubmit.co/**')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    const body = (await request).postDataJSON()
+    expect(body).toMatchObject({ name: 'QA Bot', email: 'qa@example.com' })
+    await expect(page.getByText('Message sent!')).toBeVisible()
+  })
+
+  test('shows a helpful error when sending fails', async ({ page }) => {
+    await page.unrouteAll()
+    await stubNetwork(page, 500)
+    await page.goto('/#contact')
+    await page.locator('input[name="name"]').fill('QA Bot')
+    await page.locator('input[name="email"]').fill('qa@example.com')
+    await page.locator('textarea[name="message"]').fill('This send is expected to fail.')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await expect(page.getByRole('alert')).toContainText(EMAIL)
+  })
+})
+
+test.describe('interactive features', () => {
+  test('theme toggle switches theme and remembers it after reload', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Toggle colour theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  })
+
+  test('"Run tests on this page" runs live checks and all pass', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Run tests on this page/ }).click()
+    const summary = page.locator('.runner .summary')
+    await expect(summary).toContainText(/\d+ passed/, { timeout: 15_000 })
+    await expect(summary).toContainText(', 0 failed')
+    await expect(page.locator('.runner .fail')).toHaveCount(0)
+  })
+
+  test('live test badge shows the suite status', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.test-badge')).toContainText(/Playwright tests passing/)
+  })
+})
+
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('has no horizontal scrolling on a phone', async ({ page }) => {
+    await page.goto('/')
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(1)
+  })
+
+  test('contact form fields stack on a phone', async ({ page }) => {
+    await page.goto('/#contact')
+    const name = await page.locator('input[name="name"]').boundingBox()
+    const email = await page.locator('input[name="email"]').boundingBox()
+    expect(email!.y).toBeGreaterThan(name!.y + name!.height - 1)
+  })
+})

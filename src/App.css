@@ -257,6 +257,106 @@
   margin-top: 8px;
 }
 
+.runner-body p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.runner .fail {
+  color: #f87171;
+}
+
+.runner-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.runner-run {
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--code-pass) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--code-pass) 12%, transparent);
+  color: var(--code-pass);
+  font: 600 0.8rem var(--mono);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.runner-run:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--code-pass) 22%, transparent);
+  transform: translateY(-1px);
+}
+
+.runner-run:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.runner-hint {
+  color: var(--code-muted);
+  font: 0.72rem var(--mono);
+}
+
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.test-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.test-badge:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.test-badge strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.test-badge-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.test-badge-pass .test-badge-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 20%);
+}
+
+.test-badge-fail .test-badge-dot {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 20%);
+}
+
+.test-badge-loading .test-badge-dot {
+  animation: blink 1s steps(1) infinite;
+}
+
 .cursor {
   animation: blink 1s steps(1) infinite;
 }
