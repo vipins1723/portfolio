@@ -296,3 +296,157 @@ export const recruiter = {
   ],
   aiTools: ['Claude Code', 'Cursor', 'MCP', 'LLM agents'],
 }
+
+// Interactive architecture diagram of the Fleetx mobile framework (Work section).
+// Code samples are short generic illustrations, not Fleetx source code.
+export const framework = {
+  where: 'Fleetx',
+  title: 'How I built the mobile automation framework',
+  summary:
+    'A cross-platform Appium framework built from scratch. Switch between the system view and the class view, and click any component.',
+  badges: ['300+ E2E tests', 'Android + iOS', '~80% faster runs', 'Built with Claude Code'],
+  layers: [
+    {
+      id: 'tests',
+      icon: '🧪',
+      name: 'Tests',
+      tech: 'TestNG',
+      title: 'Test layer: readable end-to-end scenarios',
+      what: 'Where test cases live. Each test reads like a user journey and only talks to page objects, never to raw locators.',
+      points: [
+        '300+ end-to-end test cases covering Android and iOS',
+        'Grouped into smoke and regression suites with TestNG',
+        'Same test code runs on both platforms',
+      ],
+      result: 'One suite, two platforms',
+      tags: ['Java', 'TestNG', 'Maven'],
+      code: `// Simplified example
+@Test(groups = {"smoke", "regression"})
+public void userCanLogIn() {
+  new LoginPage()
+      .enterPhone("9000000000")
+      .submitOtp("1234");
+
+  assertTrue(new HomePage().isLoaded());
+}`,
+    },
+    {
+      id: 'pages',
+      icon: '📄',
+      name: 'Page Objects',
+      tech: 'POM',
+      title: 'Page Objects: one class per screen',
+      what: 'Every app screen is a class that hides its locators and exposes actions, so UI changes are fixed in one place.',
+      points: [
+        'Page Object Model architecture across the whole app',
+        'Shared base page with reusable taps, typing, waits and swipes',
+        'Platform-specific locators behind one common API',
+      ],
+      result: 'UI change = one-line fix',
+      tags: ['POM', 'Java', 'Appium'],
+      code: `// Simplified example
+public class LoginPage extends BasePage {
+  @AndroidFindBy(id = "phone_input")
+  @iOSXCUITFindBy(accessibility = "phone")
+  private WebElement phone;
+
+  public LoginPage enterPhone(String number) {
+    type(phone, number);   // waits + types
+    return this;
+  }
+}`,
+    },
+    {
+      id: 'driver',
+      icon: '⚙️',
+      name: 'Driver core',
+      tech: 'Appium',
+      title: 'Driver core: shared Appium sessions',
+      what: 'The engine under every test: one place that creates, reuses and tears down Appium sessions for both platforms.',
+      points: [
+        'Driver factory picks Android or iOS capabilities from config',
+        'Shared sessions across tests instead of a fresh app launch each time',
+      ],
+      result: '~80% faster suite execution',
+      tags: ['Java', 'Appium', 'Selenium WebDriver'],
+      code: `// Simplified example
+public class DriverManager {
+  private static AppiumDriver driver;
+
+  public static AppiumDriver get() {
+    if (driver == null) driver = create(Config.platform());
+    return driver; // reused across tests
+  }
+}`,
+    },
+    {
+      id: 'devices',
+      icon: '📱',
+      name: 'Devices',
+      tech: 'Android · iOS',
+      title: 'Devices: Android and iOS from one config',
+      what: 'Tests choose the platform at run time; the framework supplies the right capabilities for each device.',
+      points: [
+        'Android (UiAutomator2) and iOS (XCUITest) support',
+        'Platform and device picked through config, not code changes',
+        'Runs on emulators, simulators and real devices',
+      ],
+      result: 'Switch platform with one flag',
+      tags: ['Android', 'iOS', 'Appium'],
+      code: `// Simplified example
+UiAutomator2Options android = new UiAutomator2Options()
+    .setDeviceName(Config.device())
+    .setApp(Config.appPath());
+
+XCUITestOptions ios = new XCUITestOptions()
+    .setDeviceName(Config.device())
+    .setApp(Config.appPath());`,
+    },
+    {
+      id: 'ci',
+      icon: '🔁',
+      name: 'CI/CD',
+      tech: 'GitLab',
+      title: 'CI/CD: tests run in the pipeline',
+      what: 'The suite runs automatically in GitLab CI/CD, so every release is checked before it ships.',
+      points: [
+        'GitLab CI/CD pipeline builds and runs suites with Maven',
+        'Smoke and regression suites triggered per release',
+        'Results published as Allure reports for the team',
+      ],
+      result: 'Every 15-day release is tested',
+      tags: ['GitLab CI/CD', 'Maven'],
+      code: `# Simplified example
+mobile-regression:
+  stage: test
+  script:
+    - mvn clean test -Dgroups=regression
+  artifacts:
+    when: always
+    paths: [allure-results/]`,
+    },
+    {
+      id: 'reports',
+      icon: '📊',
+      name: 'Reports',
+      tech: 'Allure',
+      title: 'Reports: Allure with screenshots',
+      what: 'Every run produces an Allure report with steps, timings and evidence, so failures are easy to debug.',
+      points: [
+        'Step-by-step Allure reports for every test',
+        'Screenshot attached automatically on failure',
+        'Trends across runs to spot flaky tests',
+      ],
+      result: 'Failures debugged in minutes',
+      tags: ['Allure', 'TestNG listeners'],
+      code: `// Simplified example
+@Override
+public void onTestFailure(ITestResult result) {
+  byte[] shot = DriverManager.get()
+      .getScreenshotAs(OutputType.BYTES);
+  Allure.addAttachment("Failure", "image/png",
+      new ByteArrayInputStream(shot), "png");
+}`,
+    },
+  ],
+}

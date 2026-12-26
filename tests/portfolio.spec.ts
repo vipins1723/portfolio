@@ -238,6 +238,25 @@ test.describe('recruiter mode', () => {
   })
 })
 
+test.describe('framework architecture', () => {
+  test('HLD view shows the system and starts on the driver core', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: /^HLD/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Driver core (Appium Java client)' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.arch-detail')).toContainText('~80% faster')
+    await page.getByRole('button', { name: 'Allure report (HTML)' }).click()
+    await expect(page.locator('.arch-detail .arch-code')).toContainText('onTestFailure')
+  })
+
+  test('LLD view shows UML classes that open their layer details', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /^LLD/ }).click()
+    await expect(page.locator('.dg-cls')).toHaveCount(7)
+    await page.getByRole('button', { name: 'Class LoginPage' }).click()
+    await expect(page.locator('.arch-detail')).toContainText('Page Objects: one class per screen')
+  })
+})
+
 test.describe('interactive terminal', () => {
   async function run(page: Page, command: string) {
     const input = page.getByRole('textbox', { name: 'Terminal command' })

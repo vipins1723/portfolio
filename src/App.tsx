@@ -14,6 +14,7 @@ import {
 } from './data'
 import { Terminal } from './Terminal'
 import { RecruiterMode } from './Recruiter'
+import { FrameworkArch } from './FrameworkArch'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -478,6 +479,8 @@ function App() {
               </div>
             </div>
           </article>
+
+          <FrameworkArch />
 
           <div className="cards">
             {projects.map((p) => (
