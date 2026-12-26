@@ -245,3 +245,54 @@ export const runnerLines = [
   { name: 'booking_api_contract', time: '0.4s' },
   { name: 'agentic_module_regression', time: '1.9s' },
 ]
+
+// The 30-second "Recruiter mode" summary (opened from the hero, or directly via /#recruiter).
+export const recruiter = {
+  title: 'Senior SDE – QA · 3+ years in test automation',
+  pitch:
+    'I build automation frameworks from scratch for web, mobile and APIs, and I use AI (agentic workflows, Claude Code, Cursor) to test faster and smarter.',
+  lookingFor: 'Open to SDET / Senior QA Automation roles',
+  numbers: [
+    { value: '1,000+', label: 'automated tests built' },
+    { value: '300+', label: 'mobile E2E tests (Android + iOS)' },
+    { value: '70%', label: 'less manual regression' },
+    { value: '40%', label: 'less effort with AI QA workflow' },
+  ],
+  automation: [
+    {
+      area: 'Web UI',
+      stack: 'Playwright · Selenium · JS / Java',
+      proof: 'Playwright + POM framework from scratch: 60+ suites across 6 SaaS modules.',
+    },
+    {
+      area: 'Mobile',
+      stack: 'Appium · Java · TestNG',
+      proof: '300+ E2E tests on Android & iOS; ~80% faster runs via shared sessions.',
+    },
+    {
+      area: 'API',
+      stack: 'Rest Assured · Playwright',
+      proof: '25+ new REST APIs automated with schema, negative and data-driven tests.',
+    },
+    {
+      area: 'CI/CD',
+      stack: 'GitLab CI · Jenkins · Allure',
+      proof: 'Suites run every release across QA, UAT and Production with Slack alerts.',
+    },
+  ],
+  ai: [
+    {
+      title: 'Agentic QA workflow',
+      text: 'Jira story → LLM writes scenarios → Playwright runs them → agent files bugs (MCP). Adopted by 5 engineers, 40% less effort.',
+    },
+    {
+      title: 'AI-assisted framework building',
+      text: 'Used Claude Code to build the 300+ test Appium framework faster.',
+    },
+    {
+      title: 'Testing AI features',
+      text: 'Designing API + UI automation for agentic AI modules at Fleetx.',
+    },
+  ],
+  aiTools: ['Claude Code', 'Cursor', 'MCP', 'LLM agents'],
+}

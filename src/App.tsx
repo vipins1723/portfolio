@@ -13,6 +13,7 @@ import {
   stats,
 } from './data'
 import { Terminal } from './Terminal'
+import { RecruiterMode } from './Recruiter'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -369,6 +370,7 @@ function App() {
       <main>
         <section id="home" className="hero wrap">
           <div className="hero-text">
+            <RecruiterMode />
             <p className="eyebrow">
               <span className="status" /> {profile.role} at {profile.company} · {profile.location}
             </p>

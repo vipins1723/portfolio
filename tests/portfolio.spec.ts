@@ -43,7 +43,7 @@ test.describe('page basics', () => {
   test('hero shows name, role and call-to-action buttons', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Vipin Singh' })).toBeVisible()
-    await expect(page.getByText('Senior SDE – QA', { exact: false }).first()).toBeVisible()
+    await expect(page.locator('.hero .eyebrow')).toContainText('Senior SDE – QA')
     await expect(page.getByRole('link', { name: /Get in touch/ })).toBeVisible()
     await expect(page.getByRole('link', { name: /View resume/ })).toBeVisible()
   })
@@ -118,7 +118,7 @@ test.describe('content', () => {
     await page.goto('/')
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     await page.waitForLoadState('networkidle')
-    for (const img of await page.locator('img').all()) {
+    for (const img of await page.locator('img:visible').all()) {
       await img.scrollIntoViewIfNeeded()
       await expect(img).toHaveAttribute('alt', /.+/)
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -211,6 +211,30 @@ test.describe('interactive features', () => {
   test('live test badge shows the suite status', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('.test-badge')).toContainText(/Playwright tests passing/)
+  })
+})
+
+test.describe('recruiter mode', () => {
+  test('opens the 30-second summary with automation and AI highlights', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /30-second summary/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Vipin Singh' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('Automation experience')
+    await expect(dialog).toContainText('How I use AI in QA')
+    await expect(dialog.getByRole('link', { name: 'Download resume' })).toHaveAttribute('href', /\.pdf$/)
+    await expect(dialog.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', `mailto:${EMAIL}`)
+  })
+
+  test('closes with Escape and the close button, and opens from a #recruiter link', async ({ page }) => {
+    await page.goto('/#recruiter')
+    const dialog = page.getByRole('dialog', { name: 'Vipin Singh' })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await page.getByRole('button', { name: /30-second summary/ }).click()
+    await dialog.getByRole('button', { name: 'Close summary' }).click()
+    await expect(dialog).toBeHidden()
   })
 })
 
