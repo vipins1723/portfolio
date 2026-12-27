@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
   education,
   experience,
-  featured,
   interests,
   leadership,
   profile,
@@ -15,6 +14,7 @@ import {
 import { Terminal } from './Terminal'
 import { RecruiterMode } from './Recruiter'
 import { FrameworkArch } from './FrameworkArch'
+import { AgenticArch } from './AgenticArch'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -446,39 +446,7 @@ function App() {
             <span className="num">02</span> Selected work
           </h2>
 
-          <article className="featured">
-            <div className="featured-head">
-              <p className="eyebrow">Featured project · {featured.where}</p>
-              <h3>{featured.title}</h3>
-              <p>{featured.summary}</p>
-            </div>
-            <ol className="pipeline">
-              {featured.steps.map((step, i) => (
-                <li key={step.title}>
-                  <span className="step-num">{i + 1}</span>
-                  <strong>{step.title}</strong>
-                  <span>{step.detail}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="featured-foot">
-              <div className="outcomes">
-                {featured.outcomes.map((o) => (
-                  <div key={o.label}>
-                    <strong>{o.value}</strong>
-                    <span>{o.label}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="tags">
-                {featured.stack.map((t) => (
-                  <span key={t} className="tag">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
+          <AgenticArch />
 
           <FrameworkArch />
 

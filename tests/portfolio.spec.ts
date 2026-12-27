@@ -238,22 +238,51 @@ test.describe('recruiter mode', () => {
   })
 })
 
+test.describe('agentic workflow architecture', () => {
+  test('HLD shows six layers and opens layer details', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.ag')
+    await expect(card.locator('.ag-band')).toHaveCount(6)
+    await card.getByRole('button', { name: 'L3 MCP layer' }).click()
+    await expect(card.locator('.arch-detail')).toContainText('MCP connects the LLM to real systems')
+  })
+
+  test('pipeline shows stages 0–8 with two human gates', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.ag')
+    await card.getByRole('button', { name: /^Pipeline/ }).click()
+    await expect(card.locator('.ag-stage')).toHaveCount(10)
+    await expect(card.locator('.ag-stage.gate')).toHaveCount(2)
+    await card.getByRole('button', { name: 'Stage 6 Verdict' }).click()
+    await expect(card.locator('.arch-detail')).toContainText('QA Done')
+  })
+
+  test('LLD shows the MCP sequence diagram with guardrails', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.ag')
+    await card.getByRole('button', { name: /^LLD/ }).click()
+    await expect(card.locator('.ag-lane')).toHaveCount(5)
+    await expect(card.locator('.ag-row')).toHaveCount(12)
+    await expect(card.locator('.ag-guard')).toContainText('Never merges')
+  })
+})
+
 test.describe('framework architecture', () => {
   test('HLD view shows the system and starts on the driver core', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('button', { name: /^HLD/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.arch').getByRole('button', { name: /^HLD/ })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('button', { name: 'Driver core (Appium Java client)' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.locator('.arch-detail')).toContainText('~80% faster')
+    await expect(page.locator('.arch .arch-detail')).toContainText('~80% faster')
     await page.getByRole('button', { name: 'Allure report (HTML)' }).click()
     await expect(page.locator('.arch-detail .arch-code')).toContainText('onTestFailure')
   })
 
   test('LLD view shows UML classes that open their layer details', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: /^LLD/ }).click()
+    await page.locator('.arch').getByRole('button', { name: /^LLD/ }).click()
     await expect(page.locator('.dg-cls')).toHaveCount(7)
     await page.getByRole('button', { name: 'Class LoginPage' }).click()
-    await expect(page.locator('.arch-detail')).toContainText('Page Objects: one class per screen')
+    await expect(page.locator('.arch .arch-detail')).toContainText('Page Objects: one class per screen')
   })
 })
 
