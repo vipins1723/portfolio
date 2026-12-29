@@ -226,6 +226,21 @@ test.describe('recruiter mode', () => {
     await expect(dialog.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', `mailto:${EMAIL}`)
   })
 
+  test('background page stays still while the summary is open', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    await page.goto('/')
+    await page.getByRole('button', { name: /30-second summary/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Vipin Singh' })
+    await dialog.hover()
+    for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 800) // scroll well past the popup's end
+    await expect.poll(() => dialog.evaluate((d) => d.scrollTop)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('html')).not.toHaveClass(/modal-open/)
+    await page.mouse.wheel(0, 800)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  })
+
   test('closes with Escape and the close button, and opens from a #recruiter link', async ({ page }) => {
     await page.goto('/#recruiter')
     const dialog = page.getByRole('dialog', { name: 'Vipin Singh' })

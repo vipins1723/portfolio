@@ -2761,3 +2761,13 @@ a.contact-card:hover {
     left: 20px;
   }
 }
+
+/* Page stays still while the recruiter popup is open */
+html.modal-open,
+html.modal-open body {
+  overflow: hidden;
+}
+
+.recruiter {
+  overscroll-behavior: contain;
+}

@@ -62,13 +62,12 @@ export const experience: Job[] = [
     location: 'India',
     blurb: 'Quality for Paytm’s Bus business across desktop web, mobile web, Android and iOS.',
     points: [
-      'Designed scalable UI, API and mobile automation frameworks with Java, Selenium, TestNG, Rest Assured and Appium, cutting manual effort by 60% and regression time by 45%.',
-      'Built and maintained 1,000+ automated tests, reaching 70% automation coverage across 20+ critical workflows and reducing regression defect leakage by 40%.',
-      'Validated 15+ customer-facing features; led sprint regression, functional, exploratory and API testing.',
-      'Monitored 50+ pipeline runs, ran root-cause analysis and reduced flaky failures by 30%.',
-      'Mentored 3 interns for ~6 months; all three shipped automation independently and earned Pre-Placement Offers.',
+      'Developed and maintained UI, API and mobile automation across DWEB, MWEB, Android and iOS using Java, Selenium, TestNG, Rest Assured, Appium, Playwright and JavaScript (Node.js), reducing manual testing effort by 60% and regression execution time by 45%.',
+      'Built and maintained 1,000+ automated test cases, achieving 70% automation coverage across 20+ critical business workflows; validated 15+ customer-facing Bus features, including Paytm Assured, Bus Sorting, Smart AI Filters, Smart AI Chatbot and Boarding/Dropping Point Location Services, reducing regression defect leakage by 40%.',
+      'Owned QA for 2-week Agile sprint releases across 50+ pipeline runs, performing SQL-based database validation and analyzing execution logs, API payloads and application responses to debug automation failures and perform root cause analysis (RCA), reducing flaky test failures by 30% and supporting production release readiness.',
+      'Developed a 14-stage Agentic AI-powered QA workflow integrating LLMs, MCP, Playwright and Jira to automate requirement analysis, test scenario generation, browser test execution, result validation and defect reporting; incorporated human-in-the-loop review and approval gates to improve QA traceability and control automated actions.',
     ],
-    tags: ['Java', 'Selenium', 'Appium', 'Rest Assured', 'TestNG', 'CI pipelines'],
+    tags: ['Java', 'Selenium', 'Appium', 'Rest Assured', 'TestNG', 'Playwright', 'JavaScript', 'SQL', 'LLM / MCP', 'CI pipelines'],
   },
   {
     company: 'Incedo Inc.',
@@ -90,8 +89,8 @@ export const featured = {
   title: 'Agentic QA Workflow',
   where: 'Paytm',
   summary:
-    'An AI-orchestrated QA pipeline I initiated and architected for Paytm Bus. An LLM agent follows a 9-stage skill playbook: it pulls the Jira story over MCP, designs exhaustive test scenarios, runs them on real browsers and devices, files bugs, moves the Jira ticket and opens a PR with every artifact. Humans step in at just two approval gates.',
-  badges: ['9-stage pipeline', '4 MCP servers', 'dweb · mweb · Android · iOS', '2 human gates', '~2,700-line skill playbook'],
+    'An AI-orchestrated QA pipeline I initiated and architected for Paytm Bus. An LLM agent follows a 14-stage skill playbook: it pulls the Jira story over MCP, designs exhaustive test scenarios, runs them on real browsers and devices, files bugs, moves the Jira ticket and opens a PR with every artifact. Humans step in at just two approval gates.',
+  badges: ['14-stage pipeline', '4 MCP servers', 'dweb · mweb · Android · iOS', '2 human gates', '~2,700-line skill playbook'],
   outcomes: [
     { value: '40%', label: 'less manual effort and test-cycle time' },
     { value: '5', label: 'engineers adopted it as their daily workflow' },
@@ -138,7 +137,7 @@ export const agenticHld = [
     name: 'Control plane',
     icon: '🛡️',
     boxes: [
-      { name: 'Skills', tech: 'SKILL.md playbooks', chips: ['9 stages', 'templates', 'sub-skills'] },
+      { name: 'Skills', tech: 'SKILL.md playbooks', chips: ['14 stages', 'templates', 'sub-skills'] },
       { name: 'Rules & hooks', tech: '.mdc · shell hooks', chips: ['auto-routing', 'secrets-guard', 'stage guards'] },
       { name: 'Team memory', tech: 'run journal', chips: ['prior runs', 'pitfalls', 'learnings'] },
     ],
