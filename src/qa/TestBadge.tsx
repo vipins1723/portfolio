@@ -6,10 +6,11 @@ import specSource from '../../tests/portfolio.spec.ts?raw'
 
 const REPO = 'vipins1723/portfolio'
 const WORKFLOW = 'tests.yml'
-const RUNS_URL = `https://github.com/${REPO}/actions/workflows/${WORKFLOW}`
+// Public HTML report of the latest run, published by CI and served from this site (vercel.json).
+const REPORT_URL = '/report/'
 const testCount = (specSource.match(/^\s*test\(/gm) ?? []).length
 
-type Run = { conclusion: string | null; updated_at: string; html_url: string }
+type Run = { conclusion: string | null; updated_at: string }
 
 function timeAgo(iso: string) {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000))
@@ -44,16 +45,16 @@ export function TestBadge() {
     state === 'loading'
       ? 'checking latest run…'
       : state === 'unknown'
-        ? 'view test runs'
+        ? 'view test report'
         : `${state === 'pass' ? 'passing' : 'failing'} · last run ${timeAgo((run as Run).updated_at)}`
 
   return (
     <a
       className={`test-badge test-badge-${state}`}
-      href={run && run !== 'error' ? run.html_url : RUNS_URL}
+      href={REPORT_URL}
       target="_blank"
       rel="noreferrer"
-      title="This site is tested by an automated Playwright suite on every change, via GitHub Actions"
+      title="Open the latest Playwright test report: every test, timing and screenshot from the last CI run"
     >
       <span className="test-badge-dot" aria-hidden="true" />
       <span>

@@ -11,7 +11,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    // CI keeps a screenshot of every test so the public report at /report shows real evidence.
+    screenshot: process.env.CI ? 'on' : 'only-on-failure',
     video: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

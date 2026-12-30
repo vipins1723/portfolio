@@ -27,7 +27,7 @@ npm test                          # builds the site and runs the suite
 npm run test:report               # open the HTML report
 ```
 
-GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the suite on every push to `main` and once a day. The badge under the hero terminal shows the latest result, and the terminal's **Run tests on this page** button runs a set of live checks in the visitor's browser.
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the suite on every push to `main` and once a day. The badge under the hero terminal shows the latest result and links to the full HTML report of that run, which CI publishes to GitHub Pages and the site serves at [`/report`](https://meet-vipinsingh.vercel.app/report/) (see [`vercel.json`](vercel.json)). The terminal's **Run tests on this page** button runs a set of live checks in the visitor's browser.
 
 ## Build
 

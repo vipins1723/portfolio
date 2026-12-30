@@ -211,6 +211,7 @@ test.describe('interactive features', () => {
   test('live test badge shows the suite status', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('.test-badge')).toContainText(/Playwright tests passing/)
+    await expect(page.locator('.test-badge')).toHaveAttribute('href', '/report/')
   })
 })
 
