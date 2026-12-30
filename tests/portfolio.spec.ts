@@ -254,9 +254,28 @@ test.describe('recruiter mode', () => {
 })
 
 test.describe('agentic workflow architecture', () => {
+  test('opens on a 10-second overview: Jira → MCP → AI agent → Execution', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.ag')
+    await expect(card.getByRole('button', { name: /^Overview/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(card.locator('.ag-ov-col > b')).toHaveText(['Jira', 'MCP servers', 'AI agent', 'Execution'])
+    await expect(card.locator('.ag-ov-tag')).toContainText('Humans approve at 2 gates')
+  })
+
+  test('decisions view explains trust layers, verdict rules and trade-offs', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.ag')
+    await card.getByRole('button', { name: /^Decisions/ }).click()
+    await expect(card.locator('.ag-trust > div')).toHaveCount(6)
+    await expect(card.locator('.ag-table tbody tr')).toHaveCount(4)
+    await expect(card.locator('.ag-trade li')).toHaveCount(4)
+    await expect(card.locator('.ag-lessons > div')).toHaveCount(3)
+  })
+
   test('HLD shows six layers and opens layer details', async ({ page }) => {
     await page.goto('/')
     const card = page.locator('.ag')
+    await card.getByRole('button', { name: /^HLD/ }).click()
     await expect(card.locator('.ag-band')).toHaveCount(6)
     await card.getByRole('button', { name: 'L3 MCP layer' }).click()
     await expect(card.locator('.arch-detail')).toContainText('MCP connects the LLM to real systems')
@@ -279,6 +298,17 @@ test.describe('agentic workflow architecture', () => {
     await expect(card.locator('.ag-lane')).toHaveCount(5)
     await expect(card.locator('.ag-row')).toHaveCount(12)
     await expect(card.locator('.ag-guard')).toContainText('Never merges')
+  })
+})
+
+test.describe('agentic dev pipeline', () => {
+  test('shows the 10-agent chain and Haiku/Sonnet/Opus routing', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.dp')
+    await expect(card.locator('h3')).toHaveText('Agentic Dev Pipeline')
+    await expect(card.locator('.dp-agent')).toHaveCount(10)
+    await expect(card.locator('.dp-model b')).toHaveText(['Haiku', 'Sonnet', 'Opus'])
+    await expect(card.locator('.dp-loop')).toContainText('fix loop')
   })
 })
 

@@ -15,6 +15,7 @@ import { Terminal } from './Terminal'
 import { RecruiterMode } from './Recruiter'
 import { FrameworkArch } from './FrameworkArch'
 import { AgenticArch } from './AgenticArch'
+import { DevPipeline } from './DevPipeline'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -447,6 +448,8 @@ function App() {
           </h2>
 
           <AgenticArch />
+
+          <DevPipeline />
 
           <FrameworkArch />
 

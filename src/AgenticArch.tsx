@@ -1,13 +1,139 @@
 import { useState } from 'react'
-import { agenticHld, agenticSequence, agenticStages, featured } from './data'
+import {
+  agenticHld,
+  agenticLessons,
+  agenticOverview,
+  agenticSequence,
+  agenticStages,
+  agenticTradeoffs,
+  agenticTrust,
+  agenticVerdicts,
+  featured,
+} from './data'
 
-type View = 'hld' | 'pipeline' | 'lld'
+type View = 'overview' | 'hld' | 'pipeline' | 'lld' | 'decisions'
 
 const VIEWS: { id: View; label: string; sub: string }[] = [
+  { id: 'overview', label: 'Overview', sub: '10-sec read' },
   { id: 'hld', label: 'HLD', sub: 'system view' },
   { id: 'pipeline', label: 'Pipeline', sub: 'stages 0–8' },
   { id: 'lld', label: 'LLD', sub: 'MCP sequence' },
+  { id: 'decisions', label: 'Decisions', sub: 'trust & trade-offs' },
 ]
+
+function Overview() {
+  return (
+    <div className="ag-ov">
+      <ol className="ag-ov-cols">
+        {agenticOverview.columns.map((c) => (
+          <li key={c.name} className="ag-ov-col">
+            <span className="ag-ov-icon" aria-hidden="true">
+              {c.icon}
+            </span>
+            <b>{c.name}</b>
+            <small>{c.role}</small>
+            <ul>
+              {c.points.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+            <span className="ag-ov-out">
+              <em>Output</em>
+              {c.output}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="ag-ov-tag">
+        {agenticOverview.tagline.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+        <strong>🧑 Humans approve at 2 gates</strong>
+      </p>
+    </div>
+  )
+}
+
+function Decisions() {
+  return (
+    <div className="ag-dec">
+      <section>
+        <h4>🛡️ How I made an LLM trustworthy for QA</h4>
+        <div className="ag-trust">
+          {agenticTrust.map((t) => (
+            <div key={t.title}>
+              <b>
+                <span aria-hidden="true">{t.icon}</span> {t.title}
+              </b>
+              <p>{t.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="ag-dec-cols">
+        <section>
+          <h4>⚖️ Verdict rules</h4>
+          <table className="ag-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Verdict</th>
+                <th>Jira</th>
+              </tr>
+            </thead>
+            <tbody>
+              {agenticVerdicts.map((v) => (
+                <tr key={v.when}>
+                  <td>{v.when}</td>
+                  <td>
+                    <span className={`ag-pill ${v.verdict === 'QA Done' ? 'ok' : v.verdict === 'QA Fail' ? 'bad' : 'warn'}`}>{v.verdict}</span>
+                  </td>
+                  <td>{v.jira}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h4>🧭 Design trade-offs</h4>
+          <ul className="ag-trade">
+            {agenticTradeoffs.map((t) => (
+              <li key={t.decision}>
+                <b>{t.decision}</b>
+                <span>
+                  <i className="ok">✓</i> {t.why}
+                </span>
+                <span>
+                  <i className="warn">↔</i> {t.cost}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section>
+        <h4>📓 Lessons from real runs</h4>
+        <div className="ag-lessons">
+          {agenticLessons.map((l) => (
+            <div key={l.problem}>
+              <p>
+                <em>Problem</em>
+                {l.problem}
+              </p>
+              <p>
+                <em>Fix</em>
+                {l.fix}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
 
 function Hld({ active, select }: { active: string; select: (id: string) => void }) {
   return (
@@ -133,7 +259,7 @@ function Lld() {
 }
 
 export function AgenticArch() {
-  const [view, setView] = useState<View>('hld')
+  const [view, setView] = useState<View>('overview')
   const [band, setBand] = useState('L1')
   const [stage, setStage] = useState(3)
 
@@ -163,10 +289,19 @@ export function AgenticArch() {
       </div>
 
       <div className="dg" key={view}>
+        {view === 'overview' && <Overview />}
         {view === 'hld' && <Hld active={band} select={setBand} />}
         {view === 'pipeline' && <Pipeline active={stage} select={setStage} />}
         {view === 'lld' && <Lld />}
+        {view === 'decisions' && <Decisions />}
         <div className="dg-legend">
+          {view === 'overview' && (
+            <>
+              <span>Left to right: requirement → connection → reasoning → execution</span>
+              <span>Switch to HLD, Pipeline or LLD for the details</span>
+            </>
+          )}
+          {view === 'decisions' && <span>The engineering choices behind the workflow</span>}
           {view === 'hld' && (
             <>
               <span>L0–L5 · layered architecture</span>

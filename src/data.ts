@@ -93,10 +93,102 @@ export const featured = {
   badges: ['14-stage pipeline', '4 MCP servers', 'dweb · mweb · Android · iOS', '2 human gates', '~2,700-line skill playbook'],
   outcomes: [
     { value: '40%', label: 'less manual effort and test-cycle time' },
-    { value: '5', label: 'engineers adopted it as their daily workflow' },
-    { value: '✓', label: 'formally approved by management' },
+    { value: '457+', label: 'scenarios in the self-growing regression registry' },
+    { value: '57/57', label: 'acceptance criteria covered on one ticket (79 scenarios)' },
+    { value: '5', label: 'engineers adopted it daily · approved by management' },
   ],
   stack: ['LLM agents', 'MCP', 'Cursor', 'Claude Code', 'Playwright', 'LambdaTest', 'Appium', 'Jira', 'Git'],
+}
+
+// 10-second overview: who does what, left to right.
+export const agenticOverview = {
+  columns: [
+    {
+      icon: '📋',
+      name: 'Jira',
+      role: 'Source of truth',
+      points: ['Fetches story, AC and comments', 'Pulls linked Figma designs', 'Detects clients and regression scope', 'Freshness check avoids re-fetching'],
+      output: 'Structured context for testing',
+    },
+    {
+      icon: '🔌',
+      name: 'MCP servers',
+      role: 'The bridge',
+      points: ['Atlassian: Jira and Confluence', 'Playwright: real browser', 'Figma: design frames', 'Git / Bitbucket: pull requests'],
+      output: 'AI acts on real systems, not just text',
+    },
+    {
+      icon: '🧠',
+      name: 'AI agent',
+      role: 'Autonomous QA engineer',
+      points: ['Analyzes acceptance criteria', 'Designs scenarios across 11 categories', 'Self-reviews as QA Lead and SDET', 'Files bugs and decides the verdict', 'Learns from previous runs'],
+      output: 'Reviewed test plan + honest verdict',
+    },
+    {
+      icon: '🎭',
+      name: 'Execution',
+      role: 'Runs on every client',
+      points: ['Playwright MCP: desktop web', 'LambdaTest: real mobile devices', 'Appium: Android and iOS apps', 'Selenium / TestNG: CI regression'],
+      output: 'Evidence: results, screenshots, report',
+    },
+  ],
+  tagline: ['Jira provides requirements', 'MCP provides connectivity', 'AI provides intelligence', 'Playwright provides execution'],
+}
+
+// "Decisions" view: why the system can be trusted, and what I traded off.
+export const agenticTrust = [
+  { icon: '📏', title: 'Hard coverage rules', text: 'Every AC clause, route and user state needs at least one scenario.' },
+  { icon: '🧮', title: 'Traceability blocks QA Done', text: 'Any uncovered AC stops the ticket from passing.' },
+  { icon: '🧑', title: 'Human gate before execution', text: 'A person approves the test strategy; the agent can’t skip it.' },
+  { icon: '⚖️', title: 'No false green', text: 'Skipped or blocked tests leave Jira untouched.' },
+  { icon: '🗂️', title: 'Full audit trail', text: 'Every stage writes a file committed to Git.' },
+  { icon: '🔁', title: 'Loop caps & hard stops', text: 'Self-review loops are capped; failures halt, never guess.' },
+]
+
+export const agenticVerdicts = [
+  { when: 'Any AC not fully covered', verdict: 'Inconclusive', jira: 'No change' },
+  { when: 'Any Fail or regression', verdict: 'QA Fail', jira: 'Moves' },
+  { when: 'Anything Blocked / Skipped', verdict: 'Inconclusive', jira: 'No change' },
+  { when: 'All Pass + every AC covered', verdict: 'QA Done', jira: 'Moves' },
+]
+
+export const agenticTradeoffs = [
+  { decision: 'Skills as a state machine (markdown, not code)', why: 'Fast to iterate, readable, works in Cursor and Claude Code', cost: 'Relies on LLM compliance, so guards were added' },
+  { decision: 'MCP instead of direct API calls', why: 'Pluggable, schema-validated; swap a server without touching the playbook', cost: 'Depends on server availability, so REST fallbacks exist' },
+  { decision: 'Playwright MCP for exploration + Selenium for CI', why: 'LLM explores fast; Java harness gives deterministic, parallel runs', cost: 'Specs must be ported to the harness' },
+  { decision: 'Only two human gates', why: 'Balances automation speed with control', cost: 'Approval can slow urgent runs' },
+]
+
+export const agenticLessons = [
+  { problem: 'A run showed 30 passes but had silently missed routes and user states.', fix: 'Added a hard “comprehensive coverage” rule and traceability check.' },
+  { problem: 'The agent once approved its own scenarios.', fix: 'Made the human review a hard stop the agent cannot bypass.' },
+  { problem: 'A false QA Fail on a tracking-event name.', fix: 'Added an AC surface-existence check before failing a ticket.' },
+]
+
+// Second agentic project: multi-agent dev pipeline (Node.js + Claude Code).
+export const devPipeline = {
+  where: 'Paytm',
+  title: 'Agentic Dev Pipeline',
+  summary:
+    'A Node.js orchestrator that turns a backend Jira ticket into a reviewed pull request. Ten Claude Code agents run in sequence, each with one job, and smart model routing balances cost against quality.',
+  command: 'npm run workflow -- --ticket JIRA-123',
+  badges: ['10 Claude Code agents', 'Haiku · Sonnet · Opus routing', 'review loop ≤ 2', 'Jira · Confluence · Bitbucket'],
+  phases: [
+    { name: 'Understand', agents: ['Analyze Jira', 'Repo context', 'Solution design'] },
+    { name: 'Build', agents: ['Implement', 'Unit tests'] },
+    { name: 'Verify', agents: ['Code review', 'Pre-checkin'], loop: 'fix loop ≤ 2 → back to Implement' },
+    { name: 'Ship', agents: ['QA handoff', 'Docs', 'Monitoring'] },
+  ],
+  models: [
+    { name: 'Haiku', tier: 'fast · low cost', use: 'Parsing: reads and structures the Jira ticket' },
+    { name: 'Sonnet', tier: 'balanced', use: 'Writing: documentation and summaries' },
+    { name: 'Opus', tier: 'deepest reasoning', use: 'Hard work: implementing and reviewing code' },
+  ],
+  extras: [
+    { title: 'Context budget per agent', text: 'Each agent gets full repo context, a knowledge-base summary or none, to save tokens.' },
+    { title: 'Per-run context store', text: 'Every agent reads the previous artifact and writes its own, so runs are traceable.' },
+    { title: 'MCP wrappers', text: 'Jira, Confluence and Bitbucket clients the agents call programmatically.' },
+  ],
 }
 
 // Layered system view (HLD) of the agentic workflow. Each band opens a detail panel.
