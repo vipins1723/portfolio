@@ -215,7 +215,7 @@ export function FrameworkArch() {
   const pick: Pick = { active, select: setActive }
 
   return (
-    <article className="arch">
+    <article id="framework" className="arch">
       <div className="arch-head">
         <p className="eyebrow">Framework architecture · {framework.where}</p>
         <h3>{framework.title}</h3>

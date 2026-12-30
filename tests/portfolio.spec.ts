@@ -332,6 +332,45 @@ test.describe('framework architecture', () => {
   })
 })
 
+test.describe('command palette', () => {
+  test('Ctrl/⌘+K opens it, typing filters, Esc closes', async ({ page }) => {
+    await page.goto('/')
+    await page.keyboard.press('ControlOrMeta+K')
+    const palette = page.getByRole('dialog', { name: 'Command palette' })
+    await expect(palette).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Type a command or search' })).toBeFocused()
+    await page.keyboard.type('res')
+    await expect(palette.getByRole('option').first()).toHaveText(/Download resume/)
+    await expect(palette.getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.type('zzz')
+    await expect(palette).toContainText('No results')
+    await page.keyboard.press('Escape')
+    await expect(palette).toBeHidden()
+  })
+
+  test('arrow keys + Enter jump to a section', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Open command palette' }).click()
+    await page.keyboard.type('skill')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden()
+    await expect(page.locator('#skills')).toBeInViewport()
+    await page.keyboard.press('ControlOrMeta+K')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator('#cmd-experience')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('copy email action copies the address and confirms', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/')
+    await page.keyboard.press('ControlOrMeta+K')
+    await page.keyboard.type('copy email')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('status').filter({ hasText: 'Email copied' })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL)
+  })
+})
+
 test.describe('interactive terminal', () => {
   async function run(page: Page, command: string) {
     const input = page.getByRole('textbox', { name: 'Terminal command' })

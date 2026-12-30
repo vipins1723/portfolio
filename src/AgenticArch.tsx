@@ -267,7 +267,7 @@ export function AgenticArch() {
   const st = agenticStages[stage]
 
   return (
-    <article className="featured ag">
+    <article id="agentic" className="featured ag">
       <div className="featured-head">
         <p className="eyebrow">Featured project · {featured.where}</p>
         <h3>{featured.title}</h3>

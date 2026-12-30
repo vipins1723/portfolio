@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { education, experience, profile, recruiter } from './data'
-
-// Freeze the page behind the popup so scrolling past its end doesn't move the background.
-const lockPage = () => {
-  const root = document.documentElement
-  const gap = window.innerWidth - root.clientWidth // keep layout steady when the scrollbar hides
-  root.classList.add('modal-open')
-  if (gap > 0) root.style.paddingRight = `${gap}px`
-}
-
-const unlockPage = () => {
-  const root = document.documentElement
-  root.classList.remove('modal-open')
-  root.style.paddingRight = ''
-}
+import { lockPage, unlockPage } from './scrollLock'
 
 // "Recruiter mode": a 30-second summary in a modal. Opens from the hero button or a /#recruiter link.
 export function RecruiterMode() {

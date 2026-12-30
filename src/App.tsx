@@ -16,6 +16,7 @@ import { RecruiterMode } from './Recruiter'
 import { FrameworkArch } from './FrameworkArch'
 import { AgenticArch } from './AgenticArch'
 import { DevPipeline } from './DevPipeline'
+import { CommandPalette } from './CommandPalette'
 import { TestBadge } from './qa/TestBadge'
 import './App.css'
 
@@ -362,10 +363,13 @@ function App() {
               </a>
             ))}
           </nav>
-          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle colour theme">
-            <span className="icon-sun">☀</span>
-            <span className="icon-moon">☾</span>
-          </button>
+          <div className="nav-tools">
+            <CommandPalette onToggleTheme={toggleTheme} />
+            <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle colour theme">
+              <span className="icon-sun">☀</span>
+              <span className="icon-moon">☾</span>
+            </button>
+          </div>
         </div>
       </header>
 
